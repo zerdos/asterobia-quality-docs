@@ -20,6 +20,7 @@ Claude Code (and compatible agents) will automatically discover these skills whe
 | **asterobia-backend-persistence** | Guidelines for saving/loading and schema versioning. |
 | **asterobia-bug-discipline** | Protocol for logging bugs in `BUGLIST.md` before fixing them. |
 | **asterobia-web-smoke-tests** | Patterns for Playwright/Browser automated testing. |
+| **asterobia-bazdmeg** | BAZDMEG methodology and quality gates (Pre-code, Post-code, Pre-PR). |
 
 ## How to Invoke
 

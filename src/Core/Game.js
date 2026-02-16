@@ -23,7 +23,14 @@ import { rngNext, getGlobalRNG } from '../SimCore/runtime/SeededRNG.js';
 import { globalCommandQueue, CommandType } from '../SimCore/runtime/CommandQueue.js';
 import { initializeTransport, SupabaseTransport } from '../SimCore/transport/index.js';
 import { SaveManager, MemoryStorageAdapter, LocalStorageAdapter, SupabaseStorageAdapter } from '../SimCore/persistence/index.js';
-import { serializeState } from '../SimCore/runtime/StateSurface.js';
+import { serializeState, hashState } from '../SimCore/runtime/StateSurface.js';
+
+// R013: Multiplayer imports
+import { SessionManager } from '../SimCore/multiplayer/SessionManager.js';
+import { InputRouter } from '../SimCore/multiplayer/InputRouter.js';
+import { SnapshotManager } from '../SimCore/multiplayer/SnapshotManager.js';
+import { RoleManager, NETWORK_ROLE } from '../SimCore/multiplayer/NetworkRole.js';
+import { globalEventBus } from '../SimCore/runtime/EventBus.js';
 
 import { WaypointDebugOverlay } from '../UI/WaypointDebugOverlay.js';
 import { globalCommandDebugOverlay } from '../UI/CommandDebugOverlay.js';
@@ -125,6 +132,14 @@ export class Game {
         this.debugOverlay = new WaypointDebugOverlay(this);
         this.commandDebugOverlay = globalCommandDebugOverlay; // R006: Command debug overlay
         window.game = this; // Expose for UI interactions
+
+        // R013: Multiplayer wiring (feature-flagged via ?multiplayer=1)
+        this._multiplayerEnabled = urlParams.has('multiplayer');
+        this._roleManager = new RoleManager();
+        this._sessionManager = new SessionManager(this._transport, globalEventBus, this._roleManager);
+        this._inputRouter = new InputRouter(this._sessionManager, globalCommandQueue, this._transport);
+        this._snapshotManager = new SnapshotManager();
+        this._snapshotInterval = 60; // Broadcast state hash every 60 ticks (3s at 20Hz)
 
         // R001: Fixed-timestep simulation loop (50ms tick)
         this.simLoop = new SimLoop({ fixedDtMs: 50 });
@@ -2931,6 +2946,19 @@ export class Game {
 
         // Handle path looping (sim state mutation)
         this.handlePathLooping();
+
+        // R013: Host broadcasts command batch and periodic state hash
+        if (this._multiplayerEnabled && this._roleManager.isHost()) {
+            this._inputRouter.broadcastBatch(tickCount);
+
+            if (tickCount > 0 && tickCount % this._snapshotInterval === 0) {
+                const snapshot = this._snapshotManager.createSnapshot(
+                    () => serializeState(this),
+                    tickCount
+                );
+                this._snapshotManager.broadcastSnapshot(this._transport, snapshot, 0);
+            }
+        }
     }
 
     /**

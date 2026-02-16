@@ -8,6 +8,7 @@
  */
 
 import { rngNextInt } from '../runtime/SeededRNG.js';
+import { ID_MAP, resolveId } from './FeatureRegistry.js';
 
 /**
  * Generate a UUID v4
@@ -27,7 +28,23 @@ function generateUUID() {
 /**
  * Current schema version for migration support
  */
-export const BLUEPRINT_SCHEMA_VERSION = 1;
+export const BLUEPRINT_SCHEMA_VERSION = 2;
+
+/**
+ * Migrate allocation keys from old IDs to canonical IDs.
+ * Unknown keys are passed through unchanged.
+ * @param {Object<string, number>} allocations - Allocations with possibly old feature IDs
+ * @returns {Object<string, number>} Allocations with canonical feature IDs
+ */
+export function migrateAllocations(allocations) {
+    if (!allocations) return {};
+    const migrated = {};
+    for (const [key, value] of Object.entries(allocations)) {
+        const canonicalKey = resolveId(key);
+        migrated[canonicalKey] = value;
+    }
+    return migrated;
+}
 
 /**
  * @typedef {Object} TypeBlueprintData
@@ -35,7 +52,7 @@ export const BLUEPRINT_SCHEMA_VERSION = 1;
  * @property {string} ownerId - Owner identifier (required, never null)
  * @property {string} name - Display name
  * @property {number} designPct - Design percentage (20, 40, ... 200)
- * @property {Object<string, number>} allocations - Feature allocations (sum to 1.0)
+ * @property {Object<string, number>} allocations - Feature allocations using canonical IDs (sum to 1.0)
  * @property {Object<string, Object<string, number>>} subAllocations - Sub-allocations per feature
  * @property {boolean} isSeed - True if factory seed blueprint
  * @property {number} schemaVersion - For migration support
@@ -53,39 +70,39 @@ export class TypeBlueprint {
      */
     constructor(data = {}) {
         const now = Date.now();
-        
+
         /** @type {string} */
         this.id = data.id || generateUUID();
-        
+
         /** @type {string} */
         this.ownerId = data.ownerId || 'local';
-        
+
         /** @type {string} */
         this.name = data.name || 'Unnamed Type';
-        
+
         /** @type {number} */
         this.designPct = data.designPct || 100;
-        
+
         /** @type {Object<string, number>} */
         this.allocations = data.allocations ? { ...data.allocations } : {};
-        
+
         /** @type {Object<string, Object<string, number>>} */
-        this.subAllocations = data.subAllocations 
-            ? JSON.parse(JSON.stringify(data.subAllocations)) 
+        this.subAllocations = data.subAllocations
+            ? JSON.parse(JSON.stringify(data.subAllocations))
             : {};
-        
+
         /** @type {boolean} */
         this.isSeed = data.isSeed || false;
-        
+
         /** @type {number} */
         this.schemaVersion = data.schemaVersion || BLUEPRINT_SCHEMA_VERSION;
-        
+
         /** @type {number} */
         this.createdAt = data.createdAt || now;
-        
+
         /** @type {number} */
         this.updatedAt = data.updatedAt || now;
-        
+
         /** @type {Object} */
         this.metadata = data.metadata ? { ...data.metadata } : {};
     }
@@ -118,7 +135,7 @@ export class TypeBlueprint {
 
     /**
      * Set a feature allocation
-     * @param {string} featureId 
+     * @param {string} featureId
      * @param {number} allocation - 0.0 to 1.0
      */
     setAllocation(featureId, allocation) {
@@ -133,8 +150,8 @@ export class TypeBlueprint {
 
     /**
      * Set sub-allocation for a feature
-     * @param {string} featureId 
-     * @param {Object<string, number>} subAlloc - e.g. { range: 0.33, power: 0.33, rate: 0.34 }
+     * @param {string} featureId
+     * @param {Object<string, number>} subAlloc - e.g. { power: 0.25, rate: 0.25, range: 0.25, accuracy: 0.25 }
      */
     setSubAllocation(featureId, subAlloc) {
         if (subAlloc && Object.keys(subAlloc).length > 0) {
@@ -147,7 +164,7 @@ export class TypeBlueprint {
 
     /**
      * Get sub-allocation for a feature
-     * @param {string} featureId 
+     * @param {string} featureId
      * @returns {Object<string, number>|null}
      */
     getSubAllocation(featureId) {
@@ -176,7 +193,7 @@ export class TypeBlueprint {
 
     /**
      * Create a TypeBlueprint from serialized data
-     * @param {TypeBlueprintData} data 
+     * @param {TypeBlueprintData} data
      * @returns {TypeBlueprint}
      */
     static deserialize(data) {
@@ -210,7 +227,7 @@ export class TypeBlueprint {
 
 /**
  * Create the default seed blueprint: Base Station
- * vision + research + design + produce_repair (25% each)
+ * OPTICAL_VISION + RESEARCH + DESIGN + PRODUCE_REPAIR (25% each)
  * @returns {TypeBlueprint}
  */
 export function createSeedBlueprint() {
@@ -219,10 +236,10 @@ export function createSeedBlueprint() {
         name: 'Base Station',
         designPct: 100,
         allocations: {
-            vision: 0.25,
-            research: 0.25,
-            design: 0.25,
-            produce_repair: 0.25
+            OPTICAL_VISION: 0.25,
+            RESEARCH: 0.25,
+            DESIGN: 0.25,
+            PRODUCE_REPAIR: 0.25
         },
         subAllocations: {},
         isSeed: true,
@@ -234,7 +251,7 @@ export function createSeedBlueprint() {
 
 /**
  * Create a mobile scout seed blueprint
- * move + vision (50% each)
+ * MOVE_ROLL + OPTICAL_VISION (50% each)
  * @returns {TypeBlueprint}
  */
 export function createScoutSeedBlueprint() {
@@ -243,8 +260,8 @@ export function createScoutSeedBlueprint() {
         name: 'Scout',
         designPct: 60,
         allocations: {
-            move: 0.50,
-            vision: 0.50
+            MOVE_ROLL: 0.50,
+            OPTICAL_VISION: 0.50
         },
         subAllocations: {},
         isSeed: true,

@@ -13,12 +13,12 @@ describe('createBlueprint', () => {
     const result = createBlueprint({
       name: 'Scout',
       designPct: 60,
-      allocations: { move: 0.5, vision: 0.5 },
+      allocations: { MOVE_ROLL: 0.5, OPTICAL_VISION: 0.5 },
     });
     expect(result.blueprint).toBeDefined();
     expect(result.blueprint.name).toBe('Scout');
     expect(result.blueprint.designPct).toBe(60);
-    expect(result.blueprint.allocations).toEqual({ move: 0.5, vision: 0.5 });
+    expect(result.blueprint.allocations).toEqual({ MOVE_ROLL: 0.5, OPTICAL_VISION: 0.5 });
     expect(result.validation.valid).toBe(true);
   });
 
@@ -31,10 +31,10 @@ describe('createBlueprint', () => {
     });
     expect(result.blueprint.name).toBe('My Base');
     expect(result.blueprint.allocations).toEqual({
-      vision: 0.25,
-      research: 0.25,
-      design: 0.25,
-      produce_repair: 0.25,
+      OPTICAL_VISION: 0.25,
+      RESEARCH: 0.25,
+      DESIGN: 0.25,
+      PRODUCE_REPAIR: 0.25,
     });
     expect(result.validation.valid).toBe(true);
   });
@@ -48,8 +48,8 @@ describe('createBlueprint', () => {
     });
     expect(result.blueprint.name).toBe('Fast Scout');
     expect(result.blueprint.allocations).toEqual({
-      move: 0.5,
-      vision: 0.5,
+      MOVE_ROLL: 0.50,
+      OPTICAL_VISION: 0.50,
     });
     expect(result.validation.valid).toBe(true);
   });
@@ -58,7 +58,7 @@ describe('createBlueprint', () => {
     const result = createBlueprint({
       name: 'Bad',
       designPct: 35,
-      allocations: { move: 0.3 },
+      allocations: { MOVE_ROLL: 0.3 },
     });
     expect(result.validation.valid).toBe(false);
     expect(result.validation.errors.length).toBeGreaterThan(0);
@@ -68,7 +68,7 @@ describe('createBlueprint', () => {
     const result = createBlueprint({
       name: 'Test',
       designPct: 100,
-      allocations: { move: 0.5, vision: 0.5 },
+      allocations: { MOVE_ROLL: 0.5, OPTICAL_VISION: 0.5 },
     });
     expect(typeof result.blueprint.id).toBe('string');
     expect((result.blueprint.id as string).length).toBeGreaterThan(0);

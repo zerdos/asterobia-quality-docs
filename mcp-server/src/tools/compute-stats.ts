@@ -6,17 +6,12 @@ export interface UnitDataInput {
   featureTraining?: Record<string, number>;
   unitTraining?: number;
   tunedFeature?: string | null;
-  amortization?: number;
-  damage?: Record<string, number>;
+  extendLevels?: Record<string, number>;
+  context?: Record<string, number>;
 }
 
 export interface ComputeStatsResult {
-  stats: {
-    move: number;
-    vision: number;
-    shot: number;
-    shield: number;
-  };
+  stats: Record<string, number>;
   specializationBonus: number;
   featureCount: number;
 }

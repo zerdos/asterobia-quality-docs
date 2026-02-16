@@ -117,6 +117,7 @@ Local skills in `.claude/skills/` enforce project-specific rules:
 - `asterobia-bug-discipline` — bug logging protocol
 - `asterobia-ui-webcomponents` — glassmorphic UI component patterns
 - `asterobia-web-smoke-tests` — Playwright browser testing patterns
+- `asterobia-bazdmeg` — BAZDMEG workflow and quality gates
 
 ## Slash Commands
 

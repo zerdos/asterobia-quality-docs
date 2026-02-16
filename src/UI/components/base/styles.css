@@ -1,0 +1,89 @@
+/* === ASTEROBIA GLASSMORPHIC THEME === */
+:host {
+    /* Colors */
+    --ast-bg-glass: rgba(10, 15, 30, 0.75);
+    --ast-bg-glass-hover: rgba(15, 25, 50, 0.85);
+    --ast-border-glass: rgba(100, 140, 255, 0.2);
+    --ast-border-glass-active: rgba(100, 140, 255, 0.5);
+
+    --ast-primary: #4a9eff;
+    --ast-primary-dim: rgba(74, 158, 255, 0.6);
+    --ast-accent: #00ffaa;
+    --ast-danger: #ff4444;
+    --ast-warning: #ffaa00;
+    --ast-success: #00ff88;
+    --ast-text: rgba(255, 255, 255, 0.9);
+    --ast-text-dim: rgba(255, 255, 255, 0.5);
+    --ast-text-bright: #ffffff;
+
+    /* Typography */
+    --ast-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --ast-font-mono: 'Consolas', 'SF Mono', monospace;
+    --ast-font-size-xs: 10px;
+    --ast-font-size-sm: 12px;
+    --ast-font-size-md: 14px;
+    --ast-font-size-lg: 18px;
+    --ast-font-size-xl: 24px;
+
+    /* Spacing */
+    --ast-space-xs: 4px;
+    --ast-space-sm: 8px;
+    --ast-space-md: 12px;
+    --ast-space-lg: 16px;
+    --ast-space-xl: 24px;
+
+    /* Effects */
+    --ast-blur: blur(12px);
+    --ast-radius-sm: 4px;
+    --ast-radius-md: 8px;
+    --ast-radius-lg: 12px;
+    --ast-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --ast-transition: 200ms ease;
+
+    /* Component defaults */
+    font-family: var(--ast-font);
+    font-size: var(--ast-font-size-md);
+    color: var(--ast-text);
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+.component-root {
+    position: relative;
+}
+
+/* Glass panel base */
+.glass-panel {
+    background: var(--ast-bg-glass);
+    backdrop-filter: var(--ast-blur);
+    -webkit-backdrop-filter: var(--ast-blur);
+    border: 1px solid var(--ast-border-glass);
+    border-radius: var(--ast-radius-md);
+    box-shadow: var(--ast-shadow);
+    padding: var(--ast-space-md);
+}
+
+/* Progress bar base */
+.bar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--ast-radius-sm);
+    height: 6px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: var(--ast-radius-sm);
+    transition: width var(--ast-transition);
+}
+
+/* Label styles */
+.label {
+    font-size: var(--ast-font-size-xs);
+    color: var(--ast-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}

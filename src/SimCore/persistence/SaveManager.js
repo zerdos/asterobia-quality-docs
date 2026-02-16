@@ -39,6 +39,27 @@ export class SaveManager {
      * @param {Object} [metadata] - Optional metadata (name, description)
      * @returns {{ success: boolean, error?: string }}
      */
+    /**
+     * Collect serialized state from all GRFDTRDPU systems on game instance.
+     * Returns an object with system keys set to serialized data or null.
+     *
+     * @returns {Object} System states for v2 save envelope
+     * @private
+     */
+    _serializeSystems() {
+        const game = this.game;
+        return {
+            goals: game.goalManager?.serialize?.() ?? null,
+            researchJobs: game.researchManager?.serialize?.() ?? null,
+            training: game.trainingManager?.serialize?.() ?? null,
+            blueprints: game.designManager?.serialize?.() ?? null,
+            production: game.productionManager?.serialize?.() ?? null,
+            deposits: game.depositRegistry?.serialize?.() ?? null,
+            piles: game.pileManager?.serialize?.() ?? null,
+            replay: game.commandLog?.serialize?.() ?? null
+        };
+    }
+
     save(slotKey, metadata = {}) {
         try {
             const game = this.game;
@@ -63,16 +84,20 @@ export class SaveManager {
             const entityIdCounter = game.idGenerator?.peekEntityId?.() ??
                                    game.entityIdCounter ?? 1;
 
-            // 5. Create save envelope with versioning
+            // 5. Serialize GRFDTRDPU systems (v2)
+            const systems = this._serializeSystems();
+
+            // 6. Create save envelope with versioning
             const envelope = createSaveEnvelope(
                 gameState,
                 simLoopState,
                 rngState,
                 entityIdCounter,
-                metadata
+                metadata,
+                systems
             );
 
-            // 6. Persist to storage
+            // 7. Persist to storage
             const result = this.storage.save(slotKey, envelope);
 
             if (!result.success) {
@@ -188,6 +213,54 @@ export class SaveManager {
             const selected = game.units?.find(u => u.id === state.game.selectedUnitId);
             if (selected) {
                 game.selectedUnit = selected;
+            }
+        }
+
+        // 6. Restore GRFDTRDPU systems (v2)
+        this._restoreSystems(state, options);
+    }
+
+    /**
+     * Restore GRFDTRDPU system managers from saved state (v2+).
+     *
+     * Uses the `systemFactories` option to map state keys to deserializers.
+     * Each factory receives (data, eventBus) and returns a manager instance.
+     * The result is set on `game[key]`.
+     *
+     * If no factories are provided, the raw data is stored on game
+     * under the corresponding keys for later hydration.
+     *
+     * @param {Object} state - State object from save envelope
+     * @param {Object} options - Restore options
+     * @param {Object} [options.eventBus] - EventBus for managers that need it
+     * @param {Object} [options.systemFactories] - Map of key → (data, eventBus) => manager
+     * @private
+     */
+    _restoreSystems(state, options = {}) {
+        const game = this.game;
+        const eventBus = options.eventBus ?? game.eventBus ?? game._eventBus;
+        const factories = options.systemFactories || {};
+
+        const SYSTEM_KEYS = [
+            { stateKey: 'goals', gameKey: 'goalManager' },
+            { stateKey: 'researchJobs', gameKey: 'researchManager' },
+            { stateKey: 'training', gameKey: 'trainingManager' },
+            { stateKey: 'blueprints', gameKey: 'designManager' },
+            { stateKey: 'production', gameKey: 'productionManager' },
+            { stateKey: 'deposits', gameKey: 'depositRegistry' },
+            { stateKey: 'piles', gameKey: 'pileManager' },
+            { stateKey: 'replay', gameKey: 'commandLog' }
+        ];
+
+        for (const { stateKey, gameKey } of SYSTEM_KEYS) {
+            const data = state[stateKey];
+            if (data == null) continue;
+
+            if (factories[stateKey]) {
+                game[gameKey] = factories[stateKey](data, eventBus);
+            } else {
+                // Store raw data for later hydration
+                game[`_saved_${stateKey}`] = data;
             }
         }
     }
@@ -371,16 +444,20 @@ export class SaveManager {
             const entityIdCounter = game.idGenerator?.peekEntityId?.() ??
                                    game.entityIdCounter ?? 1;
 
-            // 5. Create save envelope
+            // 5. Serialize GRFDTRDPU systems (v2)
+            const systems = this._serializeSystems();
+
+            // 6. Create save envelope
             const envelope = createSaveEnvelope(
                 gameState,
                 simLoopState,
                 rngState,
                 entityIdCounter,
-                metadata
+                metadata,
+                systems
             );
 
-            // 6. Persist to async storage
+            // 7. Persist to async storage
             const result = await this.storage.save(slotKey, envelope);
 
             if (!result.success) {

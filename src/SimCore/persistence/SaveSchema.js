@@ -5,11 +5,13 @@
  * Enables future migrations when save format changes.
  *
  * Schema versions:
- * - v1: Initial R011 release
+ * - v1: Initial R011 release (game, simLoop, rng, entityIdCounter)
+ * - v2: GRFDTRDPU pipeline (goals, research, training, blueprints,
+ *        production, deposits, piles, replay)
  */
 
 /** Current schema version */
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 /**
  * Create a save file envelope with metadata.
@@ -19,9 +21,10 @@ export const SAVE_SCHEMA_VERSION = 1;
  * @param {Object} rngState - SeededRNG state (seed, state, callCount)
  * @param {number} entityIdCounter - Current entity ID counter
  * @param {Object} [metadata] - Optional user metadata (save name, etc.)
+ * @param {Object} [systems] - Optional GRFDTRDPU system states (v2)
  * @returns {Object} Complete save file object
  */
-export function createSaveEnvelope(gameState, simState, rngState, entityIdCounter, metadata = {}) {
+export function createSaveEnvelope(gameState, simState, rngState, entityIdCounter, metadata = {}, systems = {}) {
     return {
         // Schema info
         schemaVersion: SAVE_SCHEMA_VERSION,
@@ -40,7 +43,17 @@ export function createSaveEnvelope(gameState, simState, rngState, entityIdCounte
             game: gameState,
             simLoop: simState,
             rng: rngState,
-            entityIdCounter: entityIdCounter
+            entityIdCounter: entityIdCounter,
+
+            // v2: GRFDTRDPU pipeline systems
+            goals: systems.goals ?? null,
+            researchJobs: systems.researchJobs ?? null,
+            training: systems.training ?? null,
+            blueprints: systems.blueprints ?? null,
+            production: systems.production ?? null,
+            deposits: systems.deposits ?? null,
+            piles: systems.piles ?? null,
+            replay: systems.replay ?? null
         }
     };
 }
@@ -97,8 +110,32 @@ export function validateSaveEnvelope(envelope) {
 }
 
 /**
+ * Migrate a v1 save envelope to v2.
+ * Adds null defaults for all GRFDTRDPU system fields.
+ *
+ * @param {Object} envelope - v1 save envelope
+ * @returns {Object} v2 envelope
+ */
+function migrateV1ToV2(envelope) {
+    const migrated = { ...envelope, state: { ...envelope.state } };
+    const state = migrated.state;
+
+    // Add v2 system fields with null defaults
+    if (state.goals === undefined) state.goals = null;
+    if (state.researchJobs === undefined) state.researchJobs = null;
+    if (state.training === undefined) state.training = null;
+    if (state.blueprints === undefined) state.blueprints = null;
+    if (state.production === undefined) state.production = null;
+    if (state.deposits === undefined) state.deposits = null;
+    if (state.piles === undefined) state.piles = null;
+    if (state.replay === undefined) state.replay = null;
+
+    migrated.schemaVersion = 2;
+    return migrated;
+}
+
+/**
  * Migrate save data from older schema versions.
- * Add migration logic here as schema evolves.
  *
  * @param {Object} envelope - Save envelope to migrate
  * @returns {Object} Migrated envelope (at current schema version)
@@ -106,15 +143,9 @@ export function validateSaveEnvelope(envelope) {
 export function migrateSaveEnvelope(envelope) {
     let current = { ...envelope };
 
-    // Migration v0 -> v1 (placeholder for future)
-    // if (current.schemaVersion < 1) {
-    //     current = migrateV0ToV1(current);
-    // }
-
-    // Future migrations:
-    // if (current.schemaVersion < 2) {
-    //     current = migrateV1ToV2(current);
-    // }
+    if (current.schemaVersion < 2) {
+        current = migrateV1ToV2(current);
+    }
 
     current.schemaVersion = SAVE_SCHEMA_VERSION;
     return current;

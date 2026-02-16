@@ -1,9 +1,9 @@
 /**
  * SimCore Domain Module
- * 
+ *
  * Contains game entity models (state only, serializable).
  * NO Three.js or rendering code allowed here.
- * 
+ *
  * Entities:
  * - UnitModel: Unit state (position, stats, commands)
  * - TypeBlueprint: Unit type definitions (allocations, features)
@@ -11,18 +11,22 @@
  */
 
 export { UnitModel } from './UnitModel.js';
-export { 
-    FeatureRegistry, 
-    FEATURE_CATEGORIES 
+export {
+    FeatureRegistry,
+    FEATURE_CATEGORIES,
+    FEATURE_LANES,
+    ID_MAP,
+    resolveId
 } from './FeatureRegistry.js';
-export { 
-    TypeBlueprint, 
+export {
+    TypeBlueprint,
     BLUEPRINT_SCHEMA_VERSION,
     createSeedBlueprint,
-    createScoutSeedBlueprint
+    createScoutSeedBlueprint,
+    migrateAllocations
 } from './TypeBlueprint.js';
 
-export const DOMAIN_VERSION = '0.3.0';
+export const DOMAIN_VERSION = '0.4.0';
 
 // Placeholder types for TypeScript-style documentation
 /**

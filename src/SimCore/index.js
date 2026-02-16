@@ -23,14 +23,32 @@
 // Runtime infrastructure
 export * from './runtime/index.js';
 
-// Domain models (placeholder)
+// Domain models
 export * from './domain/index.js';
 
-// Game rules (placeholder)
+// Game rules
 export * from './rules/index.js';
 
-// Game systems (placeholder)
+// Game systems
 export * from './systems/index.js';
+
+// Physics
+export * from './physics/index.js';
+
+// Feature modules
+export * from './features/index.js';
+
+// Combat
+export * from './combat/index.js';
+
+// Economy
+export * from './economy/index.js';
+
+// Replay
+export * from './replay/index.js';
+
+// Multiplayer
+export * from './multiplayer/index.js';
 
 // Version info
 export const SIMCORE_VERSION = '0.1.0';

@@ -15,7 +15,7 @@ describe('validateBlueprint', () => {
       ownerId: 'player-1',
       name: 'Scout',
       designPct: 60,
-      allocations: { move: 0.5, vision: 0.5 },
+      allocations: { MOVE_ROLL: 0.5, OPTICAL_VISION: 0.5 },
     });
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
@@ -27,7 +27,7 @@ describe('validateBlueprint', () => {
       ownerId: 'player-1',
       name: 'Bad',
       designPct: 100,
-      allocations: { move: 0.3, vision: 0.3 },
+      allocations: { MOVE_ROLL: 0.3, OPTICAL_VISION: 0.3 },
     });
     expect(result.valid).toBe(false);
     expect(result.errors.some(e => e.includes('100%'))).toBe(true);
@@ -39,7 +39,7 @@ describe('validateBlueprint', () => {
       ownerId: 'player-1',
       name: 'Bad',
       designPct: 100,
-      allocations: { move: 0.10, vision: 0.90 },
+      allocations: { MOVE_ROLL: 0.10, OPTICAL_VISION: 0.90 },
     });
     expect(result.valid).toBe(false);
     expect(result.errors.some(e => e.includes('below minimum'))).toBe(true);
@@ -51,7 +51,7 @@ describe('validateBlueprint', () => {
       ownerId: 'player-1',
       name: 'Bad',
       designPct: 100,
-      allocations: { fakePower: 0.5, vision: 0.5 },
+      allocations: { fakePower: 0.5, OPTICAL_VISION: 0.5 },
     });
     expect(result.valid).toBe(false);
     expect(result.errors.some(e => e.includes('Unknown feature'))).toBe(true);
@@ -63,32 +63,32 @@ describe('validateBlueprint', () => {
       ownerId: 'player-1',
       name: 'Bad',
       designPct: 35,
-      allocations: { move: 0.5, vision: 0.5 },
+      allocations: { MOVE_ROLL: 0.5, OPTICAL_VISION: 0.5 },
     });
     expect(result.valid).toBe(false);
     expect(result.errors.some(e => e.includes('divisible'))).toBe(true);
   });
 
-  it('warns when sub-allocations are missing for shot', () => {
+  it('warns when sub-allocations are missing for WPN_SHOOT', () => {
     const result = validateBlueprint({
       id: 'bp-1',
       ownerId: 'player-1',
       name: 'Gunner',
       designPct: 100,
-      allocations: { shot: 0.5, shield: 0.5 },
+      allocations: { WPN_SHOOT: 0.5, SHIELD_PASSIVE: 0.5 },
     });
     expect(result.valid).toBe(true);
     expect(result.warnings.some(w => w.includes('sub-allocations'))).toBe(true);
   });
 
-  it('validates sub-allocations for shot', () => {
+  it('validates sub-allocations for WPN_SHOOT', () => {
     const result = validateBlueprint({
       id: 'bp-1',
       ownerId: 'player-1',
       name: 'Gunner',
       designPct: 100,
-      allocations: { shot: 0.5, shield: 0.5 },
-      subAllocations: { shot: { range: 0.33, power: 0.33, rate: 0.34 } },
+      allocations: { WPN_SHOOT: 0.5, SHIELD_PASSIVE: 0.5 },
+      subAllocations: { WPN_SHOOT: { power: 0.25, rate: 0.25, range: 0.25, accuracy: 0.25 } },
     });
     expect(result.valid).toBe(true);
     expect(result.warnings).toHaveLength(0);

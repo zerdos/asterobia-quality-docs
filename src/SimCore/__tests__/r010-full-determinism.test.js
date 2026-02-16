@@ -28,15 +28,18 @@ describe('R010: Full Determinism Verification', () => {
         const SEED = 12345;
         const TICKS = 100;
 
+        // 8 commands consume IDs 1-8 via CommandQueue.enqueue()
+        // SPAWNs at tick 1 produce units with IDs 9 and 10
+        const UNIT_A = 9, UNIT_B = 10;
         const commandScript = [
             { tick: 1, cmd: { type: 'SPAWN', x: 0, y: 10, z: 0 } },
             { tick: 1, cmd: { type: 'SPAWN', x: 5, y: 10, z: 5 } },
-            { tick: 5, cmd: { type: 'MOVE_DIR', unitId: 1, dx: 1, dy: 0, dz: 0 } },
-            { tick: 5, cmd: { type: 'MOVE_DIR', unitId: 2, dx: 0, dy: 0, dz: 1 } },
-            { tick: 30, cmd: { type: 'MOVE_DIR', unitId: 1, dx: 0, dy: 0, dz: -1 } },
-            { tick: 50, cmd: { type: 'STOP', unitId: 2 } },
-            { tick: 70, cmd: { type: 'MOVE_DIR', unitId: 2, dx: -1, dy: 0, dz: 0 } },
-            { tick: 90, cmd: { type: 'STOP', unitId: 1 } }
+            { tick: 5, cmd: { type: 'MOVE_DIR', unitId: UNIT_A, dx: 1, dy: 0, dz: 0 } },
+            { tick: 5, cmd: { type: 'MOVE_DIR', unitId: UNIT_B, dx: 0, dy: 0, dz: 1 } },
+            { tick: 30, cmd: { type: 'MOVE_DIR', unitId: UNIT_A, dx: 0, dy: 0, dz: -1 } },
+            { tick: 50, cmd: { type: 'STOP', unitId: UNIT_B } },
+            { tick: 70, cmd: { type: 'MOVE_DIR', unitId: UNIT_B, dx: -1, dy: 0, dz: 0 } },
+            { tick: 90, cmd: { type: 'STOP', unitId: UNIT_A } }
         ];
 
         resetGlobalRNG(SEED);
@@ -60,14 +63,16 @@ describe('R010: Full Determinism Verification', () => {
         const SEED = 42;
         const TICKS = 50;
 
+        // 7 commands consume IDs 1-7; SPAWNs produce units 8 and 9
+        const UNIT_A = 8, UNIT_B = 9;
         const commandScript = [
             { tick: 1, cmd: { type: 'SPAWN', x: 0, y: 10, z: 0 } },
             { tick: 1, cmd: { type: 'SPAWN', x: 10, y: 10, z: 10 } },
-            { tick: 3, cmd: { type: 'MOVE_DIR', unitId: 1, dx: 1, dy: 0, dz: 1 } },
-            { tick: 10, cmd: { type: 'MOVE_DIR', unitId: 2, dx: -1, dy: 0, dz: 0 } },
-            { tick: 25, cmd: { type: 'STOP', unitId: 1 } },
-            { tick: 30, cmd: { type: 'MOVE_DIR', unitId: 1, dx: 0, dy: 0, dz: -1 } },
-            { tick: 40, cmd: { type: 'STOP', unitId: 2 } }
+            { tick: 3, cmd: { type: 'MOVE_DIR', unitId: UNIT_A, dx: 1, dy: 0, dz: 1 } },
+            { tick: 10, cmd: { type: 'MOVE_DIR', unitId: UNIT_B, dx: -1, dy: 0, dz: 0 } },
+            { tick: 25, cmd: { type: 'STOP', unitId: UNIT_A } },
+            { tick: 30, cmd: { type: 'MOVE_DIR', unitId: UNIT_A, dx: 0, dy: 0, dz: -1 } },
+            { tick: 40, cmd: { type: 'STOP', unitId: UNIT_B } }
         ];
 
         resetGlobalRNG(SEED);
@@ -122,12 +127,14 @@ describe('R010: Full Determinism Verification', () => {
         const SEEDS = [1, 42, 100, 256, 512, 1000, 2048, 4096, 8192, 9999];
 
         for (const seed of SEEDS) {
+            // 5 commands consume IDs 1-5; SPAWNs produce units 6 and 7
+            const UNIT_A = 6, UNIT_B = 7;
             const commandScript = [
                 { tick: 1, cmd: { type: 'SPAWN', x: 0, y: 10, z: 0 } },
                 { tick: 1, cmd: { type: 'SPAWN', x: seed % 20, y: 10, z: seed % 30 } },
-                { tick: 5, cmd: { type: 'MOVE_DIR', unitId: 1, dx: 1, dy: 0, dz: 0 } },
-                { tick: 10, cmd: { type: 'MOVE_DIR', unitId: 2, dx: 0, dy: 0, dz: 1 } },
-                { tick: 50, cmd: { type: 'STOP', unitId: 1 } }
+                { tick: 5, cmd: { type: 'MOVE_DIR', unitId: UNIT_A, dx: 1, dy: 0, dz: 0 } },
+                { tick: 10, cmd: { type: 'MOVE_DIR', unitId: UNIT_B, dx: 0, dy: 0, dz: 1 } },
+                { tick: 50, cmd: { type: 'STOP', unitId: UNIT_A } }
             ];
 
             resetGlobalRNG(seed);

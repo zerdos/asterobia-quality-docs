@@ -35,7 +35,7 @@ describe('getSimState', () => {
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
     sim.runTicks(2);
     const unitId = sim.units[0].id;
-    sim.commandQueue.enqueue({ type: 'SELECT', unitId }, null);
+    sim.commandQueue.enqueue({ type: 'SELECT', unitId });
     sim.runTicks(1);
     const result = getSimState(sim);
     expect(result.selectedUnitId).toBe(unitId);

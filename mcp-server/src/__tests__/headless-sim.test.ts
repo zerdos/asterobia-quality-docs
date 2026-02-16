@@ -38,7 +38,7 @@ describe('HeadlessSim', () => {
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
     sim.runTicks(2);
     const unitId = sim.units[0].id;
-    sim.commandQueue.enqueue({ type: CommandType.SELECT, unitId }, null);
+    sim.commandQueue.enqueue({ type: CommandType.SELECT, unitId });
     sim.runTicks(1);
     expect(sim.selectedUnit?.id).toBe(unitId);
   });
@@ -48,10 +48,10 @@ describe('HeadlessSim', () => {
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
     sim.runTicks(2);
     const unitId = sim.units[0].id;
-    sim.commandQueue.enqueue({ type: CommandType.SELECT, unitId }, null);
+    sim.commandQueue.enqueue({ type: CommandType.SELECT, unitId });
     sim.runTicks(1);
     expect(sim.selectedUnit).not.toBeNull();
-    sim.commandQueue.enqueue({ type: CommandType.DESELECT }, null);
+    sim.commandQueue.enqueue({ type: CommandType.DESELECT });
     sim.runTicks(1);
     expect(sim.selectedUnit).toBeNull();
   });
@@ -65,7 +65,7 @@ describe('HeadlessSim', () => {
       type: CommandType.MOVE,
       unitId,
       position: { x: 100, y: 10, z: 100 },
-    }, null);
+    });
     sim.runTicks(5);
     const u = sim.units[0];
     expect(u.velocity.x !== 0 || u.velocity.z !== 0).toBe(true);
@@ -76,7 +76,7 @@ describe('HeadlessSim', () => {
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
     sim.runTicks(2);
     const unitId = sim.units[0].id;
-    sim.commandQueue.enqueue({ type: 'MOVE_DIR', unitId, dx: 1, dy: 0, dz: 0 }, null);
+    sim.commandQueue.enqueue({ type: 'MOVE_DIR', unitId, dx: 1, dy: 0, dz: 0 });
     sim.runTicks(5);
     expect(sim.units[0].velocity.x).toBeCloseTo(1);
   });
@@ -86,9 +86,9 @@ describe('HeadlessSim', () => {
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
     sim.runTicks(2);
     const unitId = sim.units[0].id;
-    sim.commandQueue.enqueue({ type: 'MOVE_DIR', unitId, dx: 1, dy: 0, dz: 0 }, null);
+    sim.commandQueue.enqueue({ type: 'MOVE_DIR', unitId, dx: 1, dy: 0, dz: 0 });
     sim.runTicks(2);
-    sim.commandQueue.enqueue({ type: 'STOP', unitId }, null);
+    sim.commandQueue.enqueue({ type: 'STOP', unitId });
     sim.runTicks(1);
     expect(sim.units[0].velocity.x).toBe(0);
   });

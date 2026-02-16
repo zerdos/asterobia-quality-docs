@@ -11,11 +11,11 @@ export interface InjectCommandResult {
   pendingCount: number;
 }
 
-export function injectCommand(sim: HeadlessSim, command: InjectCommandInput, scheduledTick?: number): InjectCommandResult {
+export function injectCommand(sim: HeadlessSim, command: InjectCommandInput, scheduledTick?: number | null): InjectCommandResult {
   if (!command.type) {
     return { success: false, command, pendingCount: sim.commandQueue.pendingCount };
   }
-  sim.commandQueue.enqueue(command, scheduledTick ?? null);
+  sim.commandQueue.enqueue(command, scheduledTick ?? undefined);
   return {
     success: true,
     command,

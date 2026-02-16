@@ -30,6 +30,13 @@ describe('stepSimulation', () => {
     expect(result.ticksAdvanced).toBe(0);
   });
 
+  it('handles fractional ticks', () => {
+    const sim = new HeadlessSim(42);
+    const result = stepSimulation(sim, 5.7);
+    expect(result.ticksAdvanced).toBe(5);
+    expect(result.ticksAfter).toBe(5);
+  });
+
   it('returns hash and unit count', () => {
     const sim = new HeadlessSim(42);
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);

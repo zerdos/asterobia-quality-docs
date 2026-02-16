@@ -79,7 +79,7 @@ export class HeadlessSim {
   }
 
   simTick(dt: number, tickCount: number): void {
-    const commands = this.commandQueue.flush(tickCount);
+    const commands = this.commandQueue.flush(tickCount) as Record<string, unknown>[];
     for (const cmd of commands) {
       this.executeCommand(cmd);
     }

@@ -11,41 +11,21 @@
  * For multiplayer/replay: call resetEntityIdCounter() on sim reset.
  */
 
-/** @type {number} Current entity ID counter (per sim instance) */
 let _entityIdCounter = 0;
 
-/**
- * Get next deterministic entity ID.
- * IDs start at 1 and increment sequentially.
- * @returns {number} Unique integer ID
- */
-export function nextEntityId() {
+export function nextEntityId(): number {
     return ++_entityIdCounter;
 }
 
-/**
- * Get current counter value without incrementing.
- * Useful for debugging/inspection.
- * @returns {number}
- */
-export function peekEntityId() {
+export function peekEntityId(): number {
     return _entityIdCounter;
 }
 
-/**
- * Reset entity ID counter to 0.
- * Call on sim reset/restart for deterministic replay.
- */
-export function resetEntityIdCounter() {
+export function resetEntityIdCounter(): void {
     _entityIdCounter = 0;
 }
 
-/**
- * Set entity ID counter to specific value.
- * Used for loading saved games or syncing multiplayer state.
- * @param {number} value - New counter value
- */
-export function setEntityIdCounter(value) {
+export function setEntityIdCounter(value: number): void {
     if (!Number.isInteger(value) || value < 0) {
         throw new Error(`Invalid entity ID counter value: ${value}`);
     }

@@ -129,6 +129,7 @@ export function createServer(): { server: Server; sim: HeadlessSim } {
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
+    const a = (args ?? {}) as Record<string, unknown>;
 
     switch (name) {
       case 'get_sim_state':
@@ -137,30 +138,44 @@ export function createServer(): { server: Server; sim: HeadlessSim } {
       case 'get_units':
         return { content: [{ type: 'text', text: JSON.stringify(getUnits(sim), null, 2) }] };
 
-      case 'get_unit':
-        return { content: [{ type: 'text', text: JSON.stringify(getUnit(sim, (args as Record<string, unknown>).unitId as number), null, 2) }] };
+      case 'get_unit': {
+        if (typeof a.unitId !== 'number') {
+          return { content: [{ type: 'text', text: 'Error: unitId must be a number' }], isError: true };
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(getUnit(sim, a.unitId), null, 2) }] };
+      }
 
-      case 'inject_command':
+      case 'inject_command': {
+        if (!a.command || typeof a.command !== 'object') {
+          return { content: [{ type: 'text', text: 'Error: command must be an object with a type field' }], isError: true };
+        }
         return {
           content: [{
             type: 'text',
             text: JSON.stringify(
-              injectCommand(sim, (args as Record<string, unknown>).command as Record<string, unknown>, (args as Record<string, unknown>).scheduledTick as number | undefined),
+              injectCommand(sim, a.command as { type: string; [key: string]: unknown }, a.scheduledTick as number | undefined),
               null, 2
             ),
           }],
         };
+      }
 
-      case 'step_simulation':
-        return { content: [{ type: 'text', text: JSON.stringify(stepSimulation(sim, (args as Record<string, unknown>).ticks as number), null, 2) }] };
+      case 'step_simulation': {
+        if (typeof a.ticks !== 'number') {
+          return { content: [{ type: 'text', text: 'Error: ticks must be a number' }], isError: true };
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(stepSimulation(sim, a.ticks), null, 2) }] };
+      }
 
       case 'verify_determinism': {
-        const a = args as Record<string, unknown>;
+        if (typeof a.seed !== 'number' || typeof a.ticks !== 'number' || !Array.isArray(a.commands)) {
+          return { content: [{ type: 'text', text: 'Error: seed (number), ticks (number), and commands (array) are required' }], isError: true };
+        }
         return {
           content: [{
             type: 'text',
             text: JSON.stringify(
-              verifyDeterminism(a.seed as number, a.ticks as number, a.commands as Array<{tick: number; command: Record<string, unknown>}>),
+              verifyDeterminism(a.seed, a.ticks, a.commands as Array<{tick: number; command: Record<string, unknown>}>),
               null, 2
             ),
           }],
@@ -173,11 +188,19 @@ export function createServer(): { server: Server; sim: HeadlessSim } {
       case 'hash_state':
         return { content: [{ type: 'text', text: JSON.stringify(hashSimState(sim), null, 2) }] };
 
-      case 'save_state':
-        return { content: [{ type: 'text', text: JSON.stringify(saveState(sim, (args as Record<string, unknown>).slotName as string), null, 2) }] };
+      case 'save_state': {
+        if (typeof a.slotName !== 'string') {
+          return { content: [{ type: 'text', text: 'Error: slotName must be a string' }], isError: true };
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(saveState(sim, a.slotName), null, 2) }] };
+      }
 
-      case 'load_state':
-        return { content: [{ type: 'text', text: JSON.stringify(loadState(sim, (args as Record<string, unknown>).slotName as string), null, 2) }] };
+      case 'load_state': {
+        if (typeof a.slotName !== 'string') {
+          return { content: [{ type: 'text', text: 'Error: slotName must be a string' }], isError: true };
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(loadState(sim, a.slotName), null, 2) }] };
+      }
 
       default:
         return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true };

@@ -4,6 +4,11 @@
 # Build/output artifacts (not source)
 css/
 modellek/
+dist/
+.vite/
+
+# Dependencies
+node_modules/
 
 # Temporary test runners
 run_r003_tests.mjs

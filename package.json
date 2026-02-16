@@ -4,15 +4,27 @@
     "description": "A spherical planet RTS game",
     "main": "src/Main.js",
     "scripts": {
-        "start": "npx http-server . -c-1 -p 8081"
+        "start": "npx http-server . -c-1 -p 8081",
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "devDependencies": {
-        "http-server": "^14.1.1"
+        "http-server": "^14.1.1",
+        "typescript": "^5.7.0",
+        "vite": "^6.0.0",
+        "vitest": "^3.0.0",
+        "@types/three": "^0.160.0"
     },
     "dependencies": {
-        "@supabase/supabase-js": "^2.93.3"
+        "@supabase/supabase-js": "^2.93.3",
+        "three": "0.160.0",
+        "simplex-noise": "^4.0.1",
+        "tweakpane": "^4.0.1"
     }
 }

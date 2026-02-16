@@ -13,7 +13,7 @@ export interface CompareStatesResult {
  * Compare two saved state slots, or a saved slot vs current state.
  * Uses backup/restore to avoid mutating the sim permanently.
  */
-export function compareStates(sim: HeadlessSim, slotA: string, slotB?: string): CompareStatesResult {
+export function compareStates(sim: HeadlessSim, slotA: string, slotB?: string, positionEpsilon?: number): CompareStatesResult {
   if (!slotA) {
     return { equal: false, diffs: [], slotA: '', slotB: '', error: 'slotA is required' };
   }
@@ -24,39 +24,38 @@ export function compareStates(sim: HeadlessSim, slotA: string, slotB?: string): 
   const backupSlot = '__compare_backup__';
   sim.saveState(backupSlot);
 
-  // Load slotA to get its state data
-  const slotAData = sim.loadState(slotA);
-  if (!slotAData) {
-    sim.loadState(backupSlot);
-    return { equal: false, diffs: [], slotA, slotB: effectiveSlotB, error: `Save slot "${slotA}" not found` };
-  }
-  const stateA = slotAData.state;
-
-  // Get stateB: either from another slot or from the backup (= original current state)
-  let stateB;
-  if (slotB) {
-    const slotBData = sim.loadState(slotB);
-    if (!slotBData) {
-      sim.loadState(backupSlot);
-      return { equal: false, diffs: [], slotA, slotB, error: `Save slot "${slotB}" not found` };
+  try {
+    // Load slotA to get its state data
+    const slotAData = sim.loadState(slotA);
+    if (!slotAData) {
+      return { equal: false, diffs: [], slotA, slotB: effectiveSlotB, error: `Save slot "${slotA}" not found` };
     }
-    stateB = slotBData.state;
-  } else {
-    // Use the backup which is the "current" state before comparison
-    const backupData = sim.loadState(backupSlot);
-    stateB = backupData!.state;
+    const stateA = slotAData.state;
+
+    // Get stateB: either from another slot or from the backup (= original current state)
+    let stateB;
+    if (slotB) {
+      const slotBData = sim.loadState(slotB);
+      if (!slotBData) {
+        return { equal: false, diffs: [], slotA, slotB, error: `Save slot "${slotB}" not found` };
+      }
+      stateB = slotBData.state;
+    } else {
+      // Use the backup which is the "current" state before comparison
+      const backupData = sim.loadState(backupSlot);
+      stateB = backupData!.state;
+    }
+
+    // Compare the two states
+    const result = compare(stateA, stateB, { positionEpsilon: positionEpsilon ?? 0 });
+
+    return {
+      equal: result.equal,
+      diffs: result.differences,
+      slotA,
+      slotB: effectiveSlotB,
+    };
+  } finally {
+    sim.loadState(backupSlot);
   }
-
-  // Restore original state
-  sim.loadState(backupSlot);
-
-  // Compare the two states
-  const result = compare(stateA, stateB);
-
-  return {
-    equal: result.equal,
-    diffs: result.differences,
-    slotA,
-    slotB: effectiveSlotB,
-  };
 }

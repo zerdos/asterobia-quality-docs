@@ -217,6 +217,7 @@ export function createServer(): { server: Server; sim: HeadlessSim } {
           properties: {
             slotA: { type: 'string', description: 'First save slot name' },
             slotB: { type: 'string', description: 'Second save slot name (omit to compare vs current state)' },
+            positionEpsilon: { type: 'number', description: 'Position comparison tolerance (0 = exact match)' },
           },
           required: ['slotA'],
         },
@@ -332,7 +333,7 @@ export function createServer(): { server: Server; sim: HeadlessSim } {
         if (typeof a.slotA !== 'string') {
           return { content: [{ type: 'text', text: 'Error: slotA must be a string' }], isError: true };
         }
-        return { content: [{ type: 'text', text: JSON.stringify(compareStates(sim, a.slotA, a.slotB as string | undefined), null, 2) }] };
+        return { content: [{ type: 'text', text: JSON.stringify(compareStates(sim, a.slotA, a.slotB as string | undefined, a.positionEpsilon as number | undefined), null, 2) }] };
       }
 
       default:

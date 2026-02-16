@@ -67,6 +67,26 @@ describe('compareStates', () => {
     expect(result.error).toBe('slotA is required');
   });
 
+  it('uses positionEpsilon for fuzzy comparison', () => {
+    const sim = new HeadlessSim(42);
+    sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);
+    sim.runTicks(2);
+    // Issue a MOVE so the unit changes position over time
+    sim.commandQueue.enqueue({ type: 'MOVE', unitId: 1, x: 5, y: 10, z: 5 }, 3);
+    sim.runTicks(3);
+    sim.saveState('snap_a');
+    sim.runTicks(3);
+    sim.saveState('snap_b');
+    // Exact comparison detects differences
+    const exact = compareStates(sim, 'snap_a', 'snap_b');
+    expect(exact.equal).toBe(false);
+    expect(exact.diffs.length).toBeGreaterThan(0);
+    // With large epsilon, position diffs are suppressed (tickCount may remain)
+    const fuzzy = compareStates(sim, 'snap_a', 'snap_b', 1000);
+    const fuzzyPosDiffs = fuzzy.diffs.filter(d => d.includes('position'));
+    expect(fuzzyPosDiffs).toHaveLength(0);
+  });
+
   it('restores sim state after comparison', () => {
     const sim = new HeadlessSim(42);
     sim.commandQueue.enqueue({ type: 'SPAWN', x: 0, y: 10, z: 0 }, 1);

@@ -49,7 +49,7 @@ Primary context for the incoming assistant. Read this first.
 - [src/SimCore/runtime/SeededRNG.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/SimCore/runtime/SeededRNG.js)
 - [src/SimCore/runtime/IdGenerator.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/SimCore/runtime/IdGenerator.js)
 - [src/SimCore/runtime/StateSurface.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/SimCore/runtime/StateSurface.js)
-- [src/SimCore/tests/e2e-determinism.test.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/SimCore/tests/e2e-determinism.test.js)
+- [mcp-server/src/__tests__/verify-determinism.test.ts](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/mcp-server/src/__tests__/verify-determinism.test.ts)
 - [src/UI/CommandDebugOverlay.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/UI/CommandDebugOverlay.js)
 - [src/UI/PerformanceHUD.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/UI/PerformanceHUD.js)
 - [src/Entities/Unit.js](https://raw.githubusercontent.com/lendvaiadam/asterobia-quality-docs/main/src/Entities/Unit.js)

@@ -30,15 +30,13 @@ node --experimental-vm-modules src/SimCore/__tests__/inputFactory.test.js
 node --experimental-vm-modules src/SimCore/__tests__/pathfinding-determinism.test.js
 node --experimental-vm-modules src/SimCore/__tests__/stateSurface.test.js
 
-# 3. Full Determinism (Heavy)
-node --experimental-vm-modules src/SimCore/__tests__/e2e-determinism.test.js
-node --experimental-vm-modules src/SimCore/__tests__/r010-full-determinism.test.js
-node --experimental-vm-modules src/SimCore/__tests__/r011-save-load.test.js
+# 3. Full Determinism (Heavy) — includes save/load coverage
+cd mcp-server && npx vitest run src/__tests__/verify-determinism.test.ts src/__tests__/headless-sim.test.ts src/__tests__/save-state.test.ts src/__tests__/load-state.test.ts
 ```
 
 ### Passing Criteria
 - **All Tests PASS**: No timeouts, no failures.
-- **Hash Match**: `r010-full-determinism` must confirm "IDENTICAL final hash" and "100% per-tick match".
+- **Hash Match**: `verify-determinism` must confirm "IDENTICAL final hash" and "100% per-tick match".
 - **Save/Load**: Post-load simulation must match original run tick-for-tick.
 
 ### Output Format
